@@ -232,7 +232,7 @@ logging:
 Images are automatically published to ghcr.io when code is pushed to the repository.
 
 Available tags:
-- `latest` - Latest build from main/master branch
+- `latest` - Latest build from main branch
 - `docker` - Latest build from docker branch
 - `v*.*.*` - Semantic version tags
 - `<branch>-<sha>` - Branch-specific builds
@@ -245,7 +245,7 @@ docker pull ghcr.io/enoch85/deleterr:v0.0.1
 ### Building and Pushing (for maintainers)
 
 The GitHub Actions workflow automatically builds and pushes images on:
-- Pushes to master/main/docker branches
+- Pushes to main/docker branches
 - New version tags (v*.*.*)
 - Manual workflow dispatch
 

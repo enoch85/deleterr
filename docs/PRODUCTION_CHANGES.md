@@ -44,7 +44,7 @@ This document summarizes all changes made to make deleterr production-ready.
 - Automated Docker image building and publishing
 - Multi-architecture support (amd64, arm64)
 - Triggers on:
-  - Push to master/main/docker branches
+  - Push to main/docker branches
   - Version tags (v*.*.*)
   - Pull requests (build only, no push)
   - Manual workflow dispatch
@@ -155,7 +155,7 @@ To enable automatic publishing to ghcr.io:
 1. The workflow uses `GITHUB_TOKEN` (automatically available)
 2. Ensure GitHub Packages is enabled for the repository
 3. Set package visibility (public/private) in repository settings
-4. Push to master/main/docker branch or create a version tag
+4. Push to main/docker branch or create a version tag
 5. Images will be available at `ghcr.io/enoch85/deleterr`
 
 ## Breaking Changes
