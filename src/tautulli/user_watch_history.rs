@@ -68,9 +68,7 @@ impl GetFirstOrNone for Option<Vec<UserWatchHistory>> {
             Some(resp_data) => {
                 // So apparently you can have more than one watch result per user for the same file. Pick the most watched session.
                 let max_watched = resp_data.iter().max_by(|a, b| {
-                    a.watched_status
-                        .partial_cmp(&b.watched_status)
-                        .unwrap_or(Ordering::Equal)
+                    a.watched_status.partial_cmp(&b.watched_status).unwrap_or(Ordering::Equal)
                 });
 
                 max_watched.cloned()

@@ -9,9 +9,7 @@ pub struct DeleterrError {
 
 impl DeleterrError {
     pub fn new(msg: &str) -> DeleterrError {
-        DeleterrError {
-            details: msg.to_string(),
-        }
+        DeleterrError { details: msg.to_string() }
     }
 }
 

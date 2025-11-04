@@ -42,12 +42,8 @@ pub async fn get_request_status_for_series(
 
     let media_info = MediaInfo::from_sonarr(sonarr_series.clone());
 
-    let mut request_status = RequestStatus {
-        media_info,
-        season_status,
-        media_request: media_request.clone(),
-        watched,
-    };
+    let mut request_status =
+        RequestStatus { media_info, season_status, media_request: media_request.clone(), watched };
 
     // We can make this a lot more efficient - fine for now
     // TODO: Doing this manually for now, but it should be done via setting later right now we are setting watched seasons by latest watched/In progress season
@@ -70,9 +66,7 @@ pub async fn get_request_status_for_series(
         }
     }
 
-    request_status.watched = request_status
-        .season_status
-        .is_watched(*&media_request.seasons.len());
+    request_status.watched = request_status.season_status.is_watched(*&media_request.seasons.len());
 
     Ok(request_status)
 }
@@ -86,12 +80,8 @@ pub async fn get_request_status_for_movie(
     let season_status = vec![SeasonWithStatus::from_movie(&watched, media_request)];
     let media_info = MediaInfo::from_radarr(radarr_movie);
 
-    let request_status = RequestStatus {
-        media_info,
-        season_status,
-        media_request: media_request.clone(),
-        watched,
-    };
+    let request_status =
+        RequestStatus { media_info, season_status, media_request: media_request.clone(), watched };
 
     Ok(request_status)
 }
@@ -136,15 +126,11 @@ pub async fn match_requests_to_watched(
 
         matched_requests.insert(request_status.media_request.id, request_status);
 
-        broadcaster
-            .broadcast(MessageType::Progress((i + 1, total_len)))
-            .await;
+        broadcaster.broadcast(MessageType::Progress((i + 1, total_len))).await;
     }
 
-    let request_status_with_record_info = RequestStatusWithRecordInfo {
-        all_requests: page_info.results,
-        requests: matched_requests,
-    };
+    let request_status_with_record_info =
+        RequestStatusWithRecordInfo { all_requests: page_info.results, requests: matched_requests };
 
     Ok(request_status_with_record_info)
 }
@@ -154,15 +140,10 @@ pub async fn delete_movie_from_radarr_overseerr(
     request_id: usize,
 ) -> Result<MovieDeletionRequest, DeleterrError> {
     // Get the record from the cache
-    let request = get_cached_record(app_data, &request_id).ok_or(DeleterrError::new(
-        "No request found! You may need to resync the APIs",
-    ))?;
+    let request = get_cached_record(app_data, &request_id)
+        .ok_or(DeleterrError::new("No request found! You may need to resync the APIs"))?;
 
-    let media_id = request
-        .media_request
-        .media
-        .id
-        .ok_or(DeleterrError::new("Missing media Id!"))?;
+    let media_id = request.media_request.media.id.ok_or(DeleterrError::new("Missing media Id!"))?;
 
     let radarr_id = request
         .media_request
@@ -181,11 +162,7 @@ pub async fn delete_movie_from_radarr_overseerr(
     let cache_response = delete_cached_record(app_data, &request_id)
         .map_err(|err| err.add_prefix("Deleted in both Radarr and Overseer but was unable to remove from Cache. Manually trigger a sync to fix the issue. Error: "))?;
 
-    let resp = MovieDeletionRequest {
-        radarr_response,
-        overseerr_response,
-        cache_response,
-    };
+    let resp = MovieDeletionRequest { radarr_response, overseerr_response, cache_response };
 
     Ok(resp)
 }
@@ -209,18 +186,15 @@ pub async fn get_watched_seasons_episodes(
     request_id: &usize,
 ) -> Result<SeriesDeletionEpisodes, DeleterrError> {
     // Get the record from the cache
-    let request = get_cached_record(app_data, request_id).ok_or(DeleterrError::new(
-        "No request found! You may need to resync the services",
-    ))?;
+    let request = get_cached_record(app_data, request_id)
+        .ok_or(DeleterrError::new("No request found! You may need to resync the services"))?;
 
     // Make sure we have the series ID in the request cache
     let series_id = request
         .media_request
         .media
         .external_service_id
-        .ok_or(DeleterrError::new(
-            "No ID found in Sonarr. Manual deletion required.",
-        ))?;
+        .ok_or(DeleterrError::new("No ID found in Sonarr. Manual deletion required."))?;
 
     // Get a vec of watched season numbers
     let watched_seasons: Vec<usize> = request
@@ -236,9 +210,7 @@ pub async fn get_watched_seasons_episodes(
     // Get all episodes for a series
     let episode_files = crate::sonarr::services::get_episode_files(series_id)
         .await?
-        .ok_or(DeleterrError::new(
-            "No episode files found for this series in Sonarr.",
-        ))?;
+        .ok_or(DeleterrError::new("No episode files found for this series in Sonarr."))?;
 
     // Get a vec of file ids for all episodes inside the watched season
     let watched_episodes_for_seasons: Vec<usize> = episode_files
@@ -309,9 +281,7 @@ pub async fn broadcast_stream_requests(
     match (refresh_req, cache_status) {
         (true, CacheStatus::Built) => {
             if let Err(err) = app_data.clear_cache() {
-                broadcaster
-                    .broadcast(MessageType::Error(err.to_string()))
-                    .await;
+                broadcaster.broadcast(MessageType::Error(err.to_string())).await;
                 broadcaster.close_client(client_id);
                 return;
             } else {
@@ -337,9 +307,7 @@ pub async fn broadcast_stream_requests(
                     app_data.set_cache_is_built();
                 }
                 Err(err) => {
-                    broadcaster
-                        .broadcast(MessageType::Error(err.to_string()))
-                        .await;
+                    broadcaster.broadcast(MessageType::Error(err.to_string())).await;
                 }
             };
 

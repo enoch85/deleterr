@@ -35,20 +35,14 @@ where
 {
     return match response {
         Ok(response_ok) => {
-            let api_response = APIResponse {
-                success: true,
-                data: Some(response_ok),
-                error_msg: None,
-            };
+            let api_response =
+                APIResponse { success: true, data: Some(response_ok), error_msg: None };
             send_response(api_response)
             //HttpResponse::Ok().json(api_response)
         }
         Err(error) => {
-            let err_response: APIResponse<()> = APIResponse {
-                success: false,
-                data: None,
-                error_msg: Some(error.to_string()),
-            };
+            let err_response: APIResponse<()> =
+                APIResponse { success: false, data: None, error_msg: Some(error.to_string()) };
             send_response(err_response)
             //HttpResponse::Ok().json(err_response)
         }
@@ -143,11 +137,7 @@ where
         );
     };
 
-    let req_client = reqwest::Client::new()
-        .delete(url)
-        .query(&query)
-        .headers(headers)
-        .json(&body);
+    let req_client = reqwest::Client::new().delete(url).query(&query).headers(headers).json(&body);
 
     Ok(req_client)
 }

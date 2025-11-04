@@ -21,20 +21,14 @@ pub async fn get_requests() -> Result<OverseerrListResponse<MediaRequest>, Delet
     let total_count = get_requests_count().await?.available.to_string();
 
     let api_url = create_api_url(&endpoint, &service_info);
-    let query = vec![
-        ("sort", "added"),
-        ("filter", "available"),
-        ("take", total_count.as_str()),
-    ];
+    let query = vec![("sort", "added"), ("filter", "available"), ("take", total_count.as_str())];
     let client_req =
         get_api_endpoint(api_url, query, Some(service_info.api_key), RequestType::Get)?;
 
     let request_response = make_api_call(client_req)
         .await
         .map_err(|err| err.add_prefix("Unable to get Overseerr requests."))?;
-    let resp = request_response
-        .json::<OverseerrListResponse<MediaRequest>>()
-        .await?;
+    let resp = request_response.json::<OverseerrListResponse<MediaRequest>>().await?;
 
     Ok(resp)
 }
@@ -63,19 +57,12 @@ pub async fn delete_media(media_id: &str) -> Result<ResponseCodeBasedAction, Del
     let api_url = create_api_url(&endpoint, &service_info);
     let query: Vec<(&str, &str)> = Vec::with_capacity(0);
 
-    let client_req = get_api_endpoint(
-        api_url,
-        query,
-        Some(service_info.api_key),
-        RequestType::Delete,
-    )?;
+    let client_req =
+        get_api_endpoint(api_url, query, Some(service_info.api_key), RequestType::Delete)?;
     let request_response = make_api_call(client_req).await;
 
     match request_response {
-        Ok(_) => Ok(ResponseCodeBasedAction {
-            status: APIStatus::Success,
-            success: true,
-        }),
+        Ok(_) => Ok(ResponseCodeBasedAction { status: APIStatus::Success, success: true }),
         Err(error) => Err(error.add_prefix("Unable to delete request in Overseerr.")),
     }
 }
@@ -87,19 +74,12 @@ pub async fn delete_request(request_id: &str) -> Result<ResponseCodeBasedAction,
     let api_url = create_api_url(&endpoint, &service_info);
     let query: Vec<(&str, &str)> = Vec::with_capacity(0);
 
-    let client_req = get_api_endpoint(
-        api_url,
-        query,
-        Some(service_info.api_key),
-        RequestType::Delete,
-    )?;
+    let client_req =
+        get_api_endpoint(api_url, query, Some(service_info.api_key), RequestType::Delete)?;
     let request_response = make_api_call(client_req).await;
 
     match request_response {
-        Ok(_) => Ok(ResponseCodeBasedAction {
-            status: APIStatus::Success,
-            success: true,
-        }),
+        Ok(_) => Ok(ResponseCodeBasedAction { status: APIStatus::Success, success: true }),
         Err(error) => Err(error.add_prefix("Unable to delete request in Overseerr.")),
     }
 }

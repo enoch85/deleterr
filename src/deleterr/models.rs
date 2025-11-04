@@ -33,12 +33,7 @@ pub struct MediaInfo {
 
 impl MediaInfo {
     pub fn default() -> Self {
-        MediaInfo {
-            images: None,
-            release_date: None,
-            title: "N/A".to_string(),
-            ended: None,
-        }
+        MediaInfo { images: None, release_date: None, title: "N/A".to_string(), ended: None }
     }
 
     pub fn new(
@@ -47,22 +42,14 @@ impl MediaInfo {
         images: Option<Vec<Image>>,
         ended: Option<bool>,
     ) -> Self {
-        MediaInfo {
-            images,
-            release_date,
-            title,
-            ended,
-        }
+        MediaInfo { images, release_date, title, ended }
     }
 
     pub fn from_sonarr(series: Option<Series>) -> Self {
         match series {
-            Some(series) => MediaInfo::new(
-                series.first_aired,
-                series.title,
-                series.images,
-                Some(series.ended),
-            ),
+            Some(series) => {
+                MediaInfo::new(series.first_aired, series.title, series.images, Some(series.ended))
+            }
             None => MediaInfo::default(),
         }
     }
@@ -138,13 +125,7 @@ pub struct QueryParms {
 
 impl QueryParms {
     pub fn default() -> Self {
-        QueryParms {
-            take: None,
-            skip: None,
-            sort_by: None,
-            is_descending: None,
-            search: None,
-        }
+        QueryParms { take: None, skip: None, sort_by: None, is_descending: None, search: None }
     }
 }
 

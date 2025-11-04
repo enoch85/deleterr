@@ -10,11 +10,7 @@ async fn show_with_status() {
         tautulli::models::TautulliResponse,
     };
 
-    let tau_resp = serde_json::from_str::<TautulliResponse>(TAU_HIST)
-        .unwrap()
-        .response
-        .data
-        .data;
+    let tau_resp = serde_json::from_str::<TautulliResponse>(TAU_HIST).unwrap().response.data.data;
 
     let ovr_resp =
         serde_json::from_str::<OverseerrListResponse<MediaRequest>>(OVERSEERR_REQ).unwrap();
@@ -29,10 +25,7 @@ async fn show_with_status() {
             .unwrap();
 
     println!("{:?}", req_status.watched);
-    assert!(matches!(
-        req_status.watched,
-        crate::deleterr::watched::WatchedStatus::Watched
-    ));
+    assert!(matches!(req_status.watched, crate::deleterr::watched::WatchedStatus::Watched));
 }
 
 #[tokio::test]
@@ -61,10 +54,7 @@ async fn movie_with_status() {
         .unwrap();
 
     println!("{:?}", req_status.watched);
-    assert!(matches!(
-        req_status.watched,
-        crate::deleterr::watched::WatchedStatus::Watched
-    ));
+    assert!(matches!(req_status.watched, crate::deleterr::watched::WatchedStatus::Watched));
 }
 
 const OVERSEERR_REQ_MOVIE: &str = r#"{
