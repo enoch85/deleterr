@@ -139,6 +139,7 @@ export interface Settings {
   tvPurgeStrategy: 'season' | 'show'
   moviePurgeMarker: 'watched' | 'time' | 'both'
   moviePurgeDelay: number | undefined
+  partialShowMarker: boolean
 }
 
 export type Services = 'tautulli' | 'overseerr' | 'radarr' | 'sonarr'

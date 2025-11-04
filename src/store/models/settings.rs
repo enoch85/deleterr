@@ -31,6 +31,7 @@ pub struct Settings {
     tv_purge_strategy: TVPurgeStrategy,
     movie_purge_marker: PurgeMarker,
     movie_purge_delay: Option<usize>,
+    partial_show_marker: bool,
 }
 
 impl Default for Settings {
@@ -42,6 +43,7 @@ impl Default for Settings {
             tv_purge_strategy: TVPurgeStrategy::Season,
             movie_purge_marker: PurgeMarker::Watched,
             movie_purge_delay: None,
+            partial_show_marker: true,
         }
     }
 }

@@ -76,6 +76,16 @@
               ]" />
             <template #subtitle>Delete seasons as they are watched or wait for show to be watched</template>
           </SettingsServiceGroup>
+          <SettingsServiceGroup
+            :errors="v$.partialShowMarker.$errors"
+            :required="true"
+            name="partialShowMarker"
+            label="Partial Show marker">
+            <InputsCheckbox v-model="settings.partialShowMarker" name="partialShowMarker" />
+            <template #subtitle>
+              If enabled, shows will be marked as 'in progress' if only some seasons are fully watched.
+            </template>
+          </SettingsServiceGroup>
           <h5 class="text-md mt-4 font-semibold text-gray-600 dark:text-gray-300">Movies</h5>
           <SettingsServiceGroup
             :errors="v$.moviePurgeMarker.$errors"
@@ -127,6 +137,7 @@
 <script lang="ts" setup async>
 import InputsSelect from '~/components/Inputs/Select.vue'
 import InputsInput from '~/components/Inputs/Input.vue'
+import InputsCheckbox from '~/components/Inputs/Checkbox.vue'
 import SettingsServiceGroup from '~/components/Inputs/SettingsGroup.vue'
 import ContentCard from '~/components/ContentCard.vue'
 import useVuelidate from '@vuelidate/core'
@@ -163,12 +174,11 @@ const rules = {
     minValue: minValue(1),
     numeric: numeric,
   },
+  partialShowMarker: { required },
 }
 
 const v$ = useVuelidate(rules, settings)
 
 const saveSettings = async () => {
   const validation = await v$.value.$validate()
-  if (validation) save()
-}
-</script>
+  if

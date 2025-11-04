@@ -14,7 +14,8 @@ export function useSettings(initialSettings?: Settings) {
         tvPurgeDelay: undefined,
         tvPurgeStrategy: 'season',
         moviePurgeMarker: 'watched',
-        moviePurgeDelay: undefined
+        moviePurgeDelay: undefined,
+        partialShowMarker: true,
     })
 
     const {
