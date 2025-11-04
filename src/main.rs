@@ -33,9 +33,14 @@ mod tautulli;
 /// settings such as the cookie name, security options, session lifecycle, content security, and HTTP
 /// only flag before being built and returned.
 fn session_middleware(secret_key: Key) -> SessionMiddleware<CookieSessionStore> {
+    let cookie_secure = std::env::var("COOKIE_SECURE")
+        .unwrap_or_else(|_| "false".to_string())
+        .parse::<bool>()
+        .unwrap_or(false);
+
     SessionMiddleware::builder(CookieSessionStore::default(), secret_key)
         .cookie_name(String::from("deleterr"))
-        .cookie_secure(false) // TODO: Change this for prod
+        .cookie_secure(cookie_secure)
         .session_lifecycle(BrowserSession::default())
         //.cookie_same_site(SameSite::Strict)
         .cookie_content_security(CookieContentSecurity::Private)
@@ -75,12 +80,12 @@ async fn main() -> std::io::Result<()> {
                     .finish(),
             )
     })
-   .bind((
+    .bind((
         std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string()),
         std::env::var("PORT")
             .unwrap_or_else(|_| "8585".to_string())
             .parse::<u16>()
-            .expect("PORT must be a valid number")
+            .expect("PORT must be a valid number"),
     ))?
     .run()
     .await

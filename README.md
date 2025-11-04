@@ -5,55 +5,115 @@
 deleterr is an application that integrates Radarr, Overseerr, Sonarr, and Tautulli (ROST) to automatically delete media once it has been watched by the requesting user.
 
 - **Backend:** Rust
-- **Frontend:** VueJS, Typescript, Tailwind
+- **Frontend:** VueJS, TypeScript, Tailwind
 
-## Getting Started
+## Quick Start with Docker
+
+### Using Docker Compose (Recommended)
+
+1. Create a `.env` file from the example:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Edit `.env` with your configuration:
+   ```bash
+   nano .env
+   ```
+
+3. Start the container:
+   ```bash
+   docker-compose up -d
+   ```
+
+4. Access deleterr at `http://localhost:8585`
+
+### Using Docker directly
+
+Pull from GitHub Container Registry:
+```bash
+docker pull ghcr.io/enoch85/deleterr:latest
+
+docker run -d \
+  --name deleterr \
+  -p 8585:8585 \
+  -v ./data:/app/data \
+  -e RADARR_URL=http://radarr:7878 \
+  -e RADARR_API_KEY=your_key \
+  -e SONARR_URL=http://sonarr:8989 \
+  -e SONARR_API_KEY=your_key \
+  -e OVERSEERR_URL=http://overseerr:5055 \
+  -e OVERSEERR_API_KEY=your_key \
+  ghcr.io/enoch85/deleterr:latest
+```
+
+### Building locally
+
+```bash
+docker build -t deleterr:local .
+docker-compose up -d
+```
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `HOST` | No | `0.0.0.0` | Host to bind to |
+| `PORT` | No | `8585` | Port to listen on |
+| `RUST_LOG` | No | `info` | Log level (debug, info, warn, error) |
+| `COOKIE_SECURE` | No | `false` | Set to `true` when using HTTPS |
+| `RADARR_URL` | Yes | - | Radarr server URL |
+| `RADARR_API_KEY` | Yes | - | Radarr API key |
+| `SONARR_URL` | Yes | - | Sonarr server URL |
+| `SONARR_API_KEY` | Yes | - | Sonarr API key |
+| `OVERSEERR_URL` | Yes | - | Overseerr server URL |
+| `OVERSEERR_API_KEY` | Yes | - | Overseerr API key |
+| `TAUTULLI_URL` | No | - | Tautulli server URL |
+| `TAUTULLI_API_KEY` | No | - | Tautulli API key |
+
+### Data Persistence
+
+The application stores data in `/app/data` inside the container. Make sure to mount a volume:
+
+```yaml
+volumes:
+  - ./data:/app/data
+```
+
+## Development
 
 ### Prerequisites
 
-When you build using cargo it may complain about missing some packages. Install them. Likely:
+When you build using cargo it may complain about missing some packages. Install them:
 
 ```bash
-sudo apt install libssl-dev
+sudo apt install libssl-dev pkg-config
 ```
 
-### Distributon
-
-This is very early so you would be running pre-alpha and incomplete software. See below on how to install. In the future, I expect to provide a binary and a docker image.
-
-### Installation
-
-**Only for development (or running pre-alpha)**
+### Local Development Setup
 
 1. Clone the repository:
-
    ```bash
-   git clone https://github.com/omarmir/deleterr.git
+   git clone https://github.com/enoch85/deleterr.git
    cd deleterr
-
    ```
 
-2. Build the binary
-
+2. Build the backend:
    ```bash
    cargo build
    cargo run
-
    ```
 
-3. Build the frontend
-
+3. Build the frontend:
    ```bash
+   cd webapp
    yarn install
    yarn build
-
    ```
 
-### Contributing
-
-Contributions are welcome! As the project is in its early stages and likely niche, feel free to open issues, propose new features, or submit pull requests. For major changes, please open an issue first to discuss the changes.
-
-### Features
+## Features
 
 **To reach MVP**
 
@@ -77,10 +137,36 @@ Contributions are welcome! As the project is in its early stages and likely nich
 - [ ] Notification to the user when their file is about to be deleted due to time based limits
 - [ ] Allow user to request more time before file is removed - customizable
 
-### Requirements
+## Requirements
 
 This application requires access to the Radarr, Sonarr, Overseerr, and Tautulli APIs.
 
-### License
+## Documentation
+
+- **[Quick Start Guide](docs/QUICKSTART.md)** - Get started quickly with Docker or development setup
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Complete production deployment instructions
+- **[Production Changes](docs/PRODUCTION_CHANGES.md)** - Detailed changelog of production-ready improvements
+
+## Contributing
+
+Contributions are welcome! As the project is in its early stages and likely niche, feel free to open issues, propose new features, or submit pull requests. For major changes, please open an issue first to discuss the changes.
+
+### Code Formatting
+
+This project uses:
+- **rustfmt** for Rust code formatting
+- **Prettier** for frontend code (TypeScript, Vue)
+
+Run formatting before committing:
+```bash
+# Format Rust code
+cargo fmt --all
+
+# Format frontend code
+cd webapp
+yarn lintfix
+```
+
+## License
 
 This project is licensed under the MIT License.

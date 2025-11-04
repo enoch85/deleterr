@@ -42,14 +42,12 @@ pub fn get_all_services() -> Result<HashMap<String, ServiceInfo>, DeleterrError>
 }
 
 pub fn upsert_service(service_info: ServiceInfo) -> Result<(), DeleterrError> {
-    let service_upsert = save_data(
-        &BUCKET_NAME,
-        &service_info.as_vec(),
-        &service_info.service.to_string(),
-    )
-    .map_err(|err| {
-        DeleterrError::new(err.to_string().as_str()).add_prefix("Unable to save service.")
-    });
+    let service_upsert =
+        save_data(&BUCKET_NAME, &service_info.as_vec(), &service_info.service.to_string()).map_err(
+            |err| {
+                DeleterrError::new(err.to_string().as_str()).add_prefix("Unable to save service.")
+            },
+        );
 
     service_upsert
 }

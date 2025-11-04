@@ -58,10 +58,7 @@ async fn get_data_update_cache(
 }
 
 fn get_cached(app_data: &Data<AppData>) -> Option<RequestStatusWithRecordInfo> {
-    let cache = app_data
-        .request_cache
-        .read()
-        .expect("Unable to access cache");
+    let cache = app_data.request_cache.read().expect("Unable to access cache");
 
     let unlocked_cache = &*cache;
 
@@ -99,14 +96,9 @@ pub fn delete_cached_record(
     if let Some(del_cache) = update_cache.as_mut() {
         del_cache.requests.remove(&request_id);
     } else {
-        return Err(DeleterrError::new(
-            "Cache is empty. Maybe resync the cache first?",
-        ));
+        return Err(DeleterrError::new("Cache is empty. Maybe resync the cache first?"));
     }
-    Ok(ResponseCodeBasedAction {
-        status: APIStatus::Success,
-        success: true,
-    })
+    Ok(ResponseCodeBasedAction { status: APIStatus::Success, success: true })
 }
 
 pub async fn get_requests_from_cache_or_update_cache(
@@ -190,12 +182,7 @@ pub fn sort_requests_vector(
     match sort_by {
         SortableProps::Name => reversible_sort(
             &mut vec,
-            |a, b| {
-                a.media_info
-                    .title
-                    .partial_cmp(&b.media_info.title)
-                    .unwrap_or(Ordering::Equal)
-            },
+            |a, b| a.media_info.title.partial_cmp(&b.media_info.title).unwrap_or(Ordering::Equal),
             is_descending,
         ),
         SortableProps::MediaType => vec.sort_unstable_by(|a, b| {

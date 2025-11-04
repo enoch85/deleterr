@@ -21,9 +21,7 @@ pub fn login_user(session: Session, user: User) -> Result<String, DeleterrError>
             .map_err(|err| DeleterrError::new(err.to_string().as_str()))?;
         Ok(username)
     } else {
-        Err(DeleterrError::new(
-            "Login failed. Username or password incorrect.",
-        ))
+        Err(DeleterrError::new("Login failed. Username or password incorrect."))
     }
 }
 
@@ -43,14 +41,10 @@ pub fn validate_session(session: Session, username: String) -> Result<String, De
             if user == username {
                 Ok(user)
             } else {
-                Err(DeleterrError::new(
-                    "Unauthorized. No session matching provided credentials.",
-                ))
+                Err(DeleterrError::new("Unauthorized. No session matching provided credentials."))
             }
         }
-        None => Err(DeleterrError::new(
-            "Unauthorized. No session matching provided credentials.",
-        )),
+        None => Err(DeleterrError::new("Unauthorized. No session matching provided credentials.")),
     }
 }
 
@@ -68,17 +62,12 @@ pub fn update_password(session: Session, new_password: String) -> Result<(), Del
 
     match user_session {
         Some(username) => {
-            let hashed_user = HashedUser::from_user(User {
-                username: username,
-                password: new_password,
-            })?;
+            let hashed_user = HashedUser::from_user(User { username, password: new_password })?;
             let updated_user = update_user_in_store(hashed_user);
 
             updated_user
         }
-        None => Err(DeleterrError::new(
-            "Unauthorized. No session, log in again.",
-        )),
+        None => Err(DeleterrError::new("Unauthorized. No session, log in again.")),
     }
 }
 
@@ -89,15 +78,10 @@ pub async fn reject_anonymous_users(
     let (http_request, payload) = req.parts_mut();
     let session = Session::from_request(http_request, payload).await?;
 
-    let session_result = session
-        .get::<String>("message")
-        .expect("Session store not available!");
+    let session_result = session.get::<String>("message").expect("Session store not available!");
 
     match session_result {
-        Some(_) => next
-            .call(req)
-            .await
-            .map(ServiceResponse::map_into_left_body),
+        Some(_) => next.call(req).await.map(ServiceResponse::map_into_left_body),
         None => {
             let api_response: APIResponse<()> = APIResponse {
                 success: false,

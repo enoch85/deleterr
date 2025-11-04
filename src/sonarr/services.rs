@@ -157,9 +157,7 @@ pub async fn delete_episodes(
     let api_url = create_api_url(&endpoint, &service_info);
     let query = Vec::with_capacity(0);
 
-    let episodes_body = EpisodeFiles {
-        episode_file_ids: episodes,
-    };
+    let episodes_body = EpisodeFiles { episode_file_ids: episodes };
 
     let client_req = bodied_delete_api_endpoint(
         api_url,

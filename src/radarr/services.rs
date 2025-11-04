@@ -53,19 +53,12 @@ pub async fn delete_movie(radarr_id: &str) -> Result<ResponseCodeBasedAction, De
     let api_url = create_api_url(&endpoint, &service_info);
     let query = vec![("addImportExclusion", "false"), ("deleteFiles", "true")];
 
-    let client_req = get_api_endpoint(
-        api_url,
-        query,
-        Some(service_info.api_key),
-        RequestType::Delete,
-    )?;
+    let client_req =
+        get_api_endpoint(api_url, query, Some(service_info.api_key), RequestType::Delete)?;
     let request_response = make_api_call(client_req).await;
 
     match request_response {
-        Ok(_) => Ok(ResponseCodeBasedAction {
-            status: APIStatus::Success,
-            success: true,
-        }),
+        Ok(_) => Ok(ResponseCodeBasedAction { status: APIStatus::Success, success: true }),
         Err(error) => {
             Err(DeleterrError::from(error).add_prefix("Unable to delete movie from Radarr, "))
         }

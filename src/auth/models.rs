@@ -26,10 +26,7 @@ impl HashedUser {
 
     pub fn from_user(user: User) -> Result<Self, DeleterrError> {
         let hashed_pass = Self::hash_password(user.password)?;
-        Ok(Self {
-            username: user.username,
-            hash: hashed_pass,
-        })
+        Ok(Self { username: user.username, hash: hashed_pass })
     }
 
     pub fn from_vec(bytes: Vec<u8>) -> Result<Self, DeleterrError> {

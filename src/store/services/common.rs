@@ -70,12 +70,7 @@ pub fn get_collection(bucket_name: &str) -> Result<Vec<(String, Vec<u8>)>, Error
 
     let pairs: Vec<(String, Vec<u8>)> = data_bucket
         .kv_pairs()
-        .map(|pair| {
-            (
-                str::from_utf8(pair.key()).unwrap_or("").to_string(),
-                pair.value().to_vec(),
-            )
-        })
+        .map(|pair| (str::from_utf8(pair.key()).unwrap_or("").to_string(), pair.value().to_vec()))
         .collect();
 
     Ok(pairs)

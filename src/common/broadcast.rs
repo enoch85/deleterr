@@ -36,9 +36,7 @@ pub enum MessageType {
 impl Broadcaster {
     /// Constructs new broadcaster and spawns ping loop.
     pub fn create() -> Arc<Self> {
-        let this = Arc::new(Broadcaster {
-            inner: Mutex::new(BroadcasterInner::default()),
-        });
+        let this = Arc::new(Broadcaster { inner: Mutex::new(BroadcasterInner::default()) });
 
         Broadcaster::spawn_ping(Arc::clone(&this));
 
@@ -65,12 +63,7 @@ impl Broadcaster {
         let mut ok_clients = Vec::new();
 
         for client in clients {
-            if client
-                .2
-                .send(sse::Event::Comment("ping".into()))
-                .await
-                .is_ok()
-            {
+            if client.2.send(sse::Event::Comment("ping".into())).await.is_ok() {
                 ok_clients.push(client.clone());
             }
         }
@@ -86,9 +79,7 @@ impl Broadcaster {
     ) -> Sse<InfallibleStream<ReceiverStream<sse::Event>>> {
         let (tx, rx) = mpsc::channel(10);
 
-        tx.send(sse::Event::Comment("connected".into()))
-            .await
-            .unwrap();
+        tx.send(sse::Event::Comment("connected".into())).await.unwrap();
 
         self.inner.lock().clients.push((uuid, sse_type, tx));
 
@@ -96,17 +87,11 @@ impl Broadcaster {
     }
 
     pub fn close_client(&self, client_id: Uuid) {
-        self.inner
-            .lock()
-            .clients
-            .retain(|(id, _, _)| *id != client_id);
+        self.inner.lock().clients.retain(|(id, _, _)| *id != client_id);
     }
 
     pub fn close_clients_of_type(&self, remove_type: SSEType) {
-        self.inner
-            .lock()
-            .clients
-            .retain(|(_, sse_type, _)| *sse_type != remove_type);
+        self.inner.lock().clients.retain(|(_, sse_type, _)| *sse_type != remove_type);
     }
 
     /// Broadcasts `msg` to all clients.
@@ -116,22 +101,20 @@ impl Broadcaster {
         let send_futures = clients.iter().map(|client| match &message_type {
             MessageType::Progress(prog) => client.2.send(
                 sse::Data::new(
-                    serde_json::json!({"progress": prog.0, "total": prog.1})
-                        .to_string()
-                        .as_str(),
+                    serde_json::json!({"progress": prog.0, "total": prog.1}).to_string().as_str(),
                 )
                 .event("progress")
                 .into(),
             ),
-            MessageType::Error(err) => client
-                .2
-                .send(sse::Data::new(err.as_str()).event("error").into()),
-            MessageType::Waiting => client
-                .2
-                .send(sse::Data::new("waiting").event("waiting").into()),
-            MessageType::Completion => client
-                .2
-                .send(sse::Data::new("complete").event("completion").into()),
+            MessageType::Error(err) => {
+                client.2.send(sse::Data::new(err.as_str()).event("error").into())
+            }
+            MessageType::Waiting => {
+                client.2.send(sse::Data::new("waiting").event("waiting").into())
+            }
+            MessageType::Completion => {
+                client.2.send(sse::Data::new("complete").event("completion").into())
+            }
         });
 
         // try to send to all clients, ignoring failures

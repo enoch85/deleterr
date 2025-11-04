@@ -51,11 +51,7 @@ async fn get_register_requests(
     let id = Uuid::new_v4();
     let add_client = broadcaster.new_client(id, SSEType::Requests).await;
 
-    let _handle = actix_rt::spawn(broadcast_stream_requests(
-        app_data,
-        id,
-        refresh.into_inner(),
-    ));
+    let _handle = actix_rt::spawn(broadcast_stream_requests(app_data, id, refresh.into_inner()));
 
     return add_client;
 }
@@ -128,26 +124,18 @@ async fn delete_movie_file(app_data: Data<AppData>, path: web::Path<usize>) -> i
 // Tested - no difference in response times.
 #[get("/series/poster/{series_id}/poster.jpg")]
 async fn get_series_poster(path: web::Path<usize>) -> actix_web::HttpResponse {
-    let img = sonarr::services::get_cover(path.into_inner())
-        .await
-        .unwrap();
+    let img = sonarr::services::get_cover(path.into_inner()).await.unwrap();
 
     // Set the Content-Type header to image/png (adjust if your image format is different)
-    actix_web::HttpResponse::Ok()
-        .content_type("image/png")
-        .body(img)
+    actix_web::HttpResponse::Ok().content_type("image/png").body(img)
 }
 
 #[get("/movie/poster/{movie_id}/poster.jpg")]
 async fn get_movie_poster(path: web::Path<usize>) -> actix_web::HttpResponse {
-    let img = radarr::services::get_cover(path.into_inner())
-        .await
-        .unwrap();
+    let img = radarr::services::get_cover(path.into_inner()).await.unwrap();
 
     // Set the Content-Type header to image/png (adjust if your image format is different)
-    actix_web::HttpResponse::Ok()
-        .content_type("image/png")
-        .body(img)
+    actix_web::HttpResponse::Ok().content_type("image/png").body(img)
 }
 
 /// Deletes watched seasons of a series based on the provided series ID.

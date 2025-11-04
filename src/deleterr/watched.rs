@@ -26,7 +26,7 @@ impl SeasonWithStatus {
         SeasonWithStatus {
             season_number: Some(season.season_number),
             req_status: season.status,
-            watched: watched,
+            watched,
             episode_count: series_season.map_or(0, |season| season.statistics.episode_count),
             episode_file_count: series_season
                 .map_or(0, |season| season.statistics.episode_file_count),
@@ -59,10 +59,8 @@ impl WatchedChecker for Option<&Vec<UserWatchHistory>> {
     fn is_watched(&self, eps_len: usize) -> WatchedStatus {
         match self {
             Some(histories) => {
-                let watch_total = histories
-                    .iter()
-                    .map(|ep| ep.watched_status)
-                    .fold(0.0, |acc, val| acc + val);
+                let watch_total =
+                    histories.iter().map(|ep| ep.watched_status).fold(0.0, |acc, val| acc + val);
                 watch_total.is_watched(eps_len)
             }
             None => WatchedStatus::Unwatched,
