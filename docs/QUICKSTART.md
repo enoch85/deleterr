@@ -5,13 +5,13 @@
 ### 1. Quick Deploy
 ```bash
 # Create environment file
-curl -o .env https://raw.githubusercontent.com/enoch85/deleterr/docker/.env.example
+curl -o .env https://raw.githubusercontent.com/enoch85/deleterr/main/.env.example
 
 # Edit with your settings
 nano .env
 
 # Create docker-compose.yml
-curl -o docker-compose.yml https://raw.githubusercontent.com/enoch85/deleterr/docker/docker-compose.yml
+curl -o docker-compose.yml https://raw.githubusercontent.com/enoch85/deleterr/main/docker/prod/docker-compose.yml
 
 # Start
 docker-compose up -d

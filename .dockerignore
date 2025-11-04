@@ -12,7 +12,7 @@ webapp/dist/
 # Development files
 .vscode/
 .devcontainer/
-docker_dev/
+docker/dev/
 docs/
 *.md
 !README.md

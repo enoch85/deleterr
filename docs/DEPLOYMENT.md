@@ -19,7 +19,7 @@ This guide covers deploying deleterr in a production environment using Docker an
 - [ ] Configure Radarr, Sonarr, Overseerr, and Tautulli URLs and API keys
 - [ ] Set appropriate timezone (`TZ` variable)
 - [ ] Configure data volume for persistence
-- [ ] Review resource limits in docker-compose.yml
+- [ ] Review resource limits in `docker/prod/docker-compose.yml`
 
 ### Monitoring
 - [ ] Configure logging to external service (optional)
@@ -45,6 +45,7 @@ This guide covers deploying deleterr in a production environment using Docker an
 
 3. **Pull and start the container:**
    ```bash
+   cd docker/prod
    docker-compose pull
    docker-compose up -d
    ```
@@ -83,20 +84,20 @@ docker run -d \
 
 ### Nginx
 
-Copy the included `nginx.conf` to your nginx configuration directory:
+Copy the included production nginx config to your nginx configuration directory:
 
 ```bash
-cp nginx.conf /etc/nginx/sites-available/deleterr
+cp docker/prod/nginx.conf /etc/nginx/sites-available/deleterr
 ln -s /etc/nginx/sites-available/deleterr /etc/nginx/sites-enabled/
 nginx -t
 systemctl reload nginx
 ```
 
-For SSL/TLS, uncomment the HTTPS section in `nginx.conf` and configure your certificates.
+For SSL/TLS, uncomment the HTTPS section in `docker/prod/nginx.conf` and configure your certificates.
 
 ### Traefik
 
-Add labels to your docker-compose.yml:
+Add labels to your `docker/prod/docker-compose.yml`:
 
 ```yaml
 services:
@@ -124,13 +125,14 @@ deleterr.yourdomain.com {
 ### Manual Updates
 
 ```bash
+cd docker/prod
 docker-compose pull
 docker-compose up -d
 ```
 
 ### Automated Updates with Watchtower
 
-Add to your docker-compose.yml:
+Add to your `docker/prod/docker-compose.yml`:
 
 ```yaml
 services:
@@ -148,16 +150,18 @@ services:
 The application stores all data in `/app/data`. To backup:
 
 ```bash
+cd docker/prod
 docker-compose stop deleterr
-tar -czf deleterr-backup-$(date +%Y%m%d).tar.gz ./data
+tar -czf deleterr-backup-$(date +%Y%m%d).tar.gz ../../data
 docker-compose start deleterr
 ```
 
 ### Restore
 
 ```bash
+cd docker/prod
 docker-compose stop deleterr
-tar -xzf deleterr-backup-YYYYMMDD.tar.gz
+tar -xzf deleterr-backup-YYYYMMDD.tar.gz -C ../..
 docker-compose start deleterr
 ```
 
@@ -166,6 +170,7 @@ docker-compose start deleterr
 ### View Logs
 
 ```bash
+cd docker/prod
 docker-compose logs -f deleterr
 ```
 
@@ -178,6 +183,7 @@ docker inspect --format='{{json .State.Health}}' deleterr | jq
 ### Access Container Shell
 
 ```bash
+cd docker/prod
 docker-compose exec deleterr /bin/bash
 ```
 
@@ -200,7 +206,7 @@ docker-compose exec deleterr /bin/bash
 
 ### Resource Limits
 
-Adjust in docker-compose.yml:
+Adjust in `docker/prod/docker-compose.yml`:
 
 ```yaml
 deploy:
@@ -229,27 +235,33 @@ logging:
 
 ### Pulling Images
 
-Images are automatically published to ghcr.io when code is pushed to the repository.
+Images are automatically published to ghcr.io when new releases/tags are created.
 
 Available tags:
-- `latest` - Latest build from main branch
-- `docker` - Latest build from docker branch
-- `v*.*.*` - Semantic version tags
-- `<branch>-<sha>` - Branch-specific builds
+- `latest` - Latest release
+- `v*.*.*` - Semantic version tags (e.g., v1.0.0)
+- `v*.*` - Minor version tags (e.g., v1.0)
+- `v*` - Major version tags (e.g., v1)
 
 ```bash
 docker pull ghcr.io/enoch85/deleterr:latest
-docker pull ghcr.io/enoch85/deleterr:v0.0.1
+docker pull ghcr.io/enoch85/deleterr:v1.0.0
 ```
 
 ### Building and Pushing (for maintainers)
 
-The GitHub Actions workflow automatically builds and pushes images on:
-- Pushes to main/docker branches
-- New version tags (v*.*.*)
-- Manual workflow dispatch
+The GitHub Actions workflow automatically builds and pushes images when:
+- A new version tag is pushed (v*.*.*)
+- A new release is published on GitHub
+- Manually triggered via workflow dispatch
 
-No manual intervention is needed - just push code or create a release.
+**To create a new release:**
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Or create a release through the GitHub web interface.
 
 ## Environment Variables Reference
 

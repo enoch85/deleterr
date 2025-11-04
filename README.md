@@ -23,6 +23,7 @@ deleterr is an application that integrates Radarr, Overseerr, Sonarr, and Tautul
 
 3. Start the container:
    ```bash
+   cd docker/prod
    docker-compose up -d
    ```
 
@@ -50,7 +51,12 @@ docker run -d \
 ### Building locally
 
 ```bash
+# From repository root
 docker build -t deleterr:local .
+
+# Run using docker-compose
+cd docker/prod
+# Edit docker-compose.yml to uncomment the build section
 docker-compose up -d
 ```
 

@@ -1,10 +1,10 @@
 services:
   deleterr:
-    # image: ghcr.io/enoch85/deleterr:latest
+    image: ghcr.io/enoch85/deleterr:latest
     # Uncomment to build locally instead
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # build:
+    #   context: ../..
+    #   dockerfile: Dockerfile
     container_name: deleterr
     restart: unless-stopped
     
@@ -40,7 +40,7 @@ services:
     
     volumes:
       # Persist application data
-      - ${DATA_DIR:-./data}:/app/data
+      - ${DATA_DIR:-../../data}:/app/data
     
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8585/"]

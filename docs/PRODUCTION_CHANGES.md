@@ -28,7 +28,7 @@ This document summarizes all changes made to make deleterr production-ready.
 - Reduces build context size significantly
 - Improves build performance
 
-#### docker-compose.yml (New)
+#### docker/prod/docker-compose.yml (New)
 - Production-ready configuration
 - Uses ghcr.io image by default (with build option commented)
 - Health checks enabled
@@ -44,15 +44,12 @@ This document summarizes all changes made to make deleterr production-ready.
 - Automated Docker image building and publishing
 - Multi-architecture support (amd64, arm64)
 - Triggers on:
-  - Push to main/docker branches
   - Version tags (v*.*.*)
-  - Pull requests (build only, no push)
+  - GitHub releases
   - Manual workflow dispatch
 - Smart tagging strategy:
-  - Latest for default branch
-  - Semantic versioning support
-  - Branch-specific tags
-  - SHA-based tags
+  - Latest for all releases
+  - Semantic versioning support (v1.0.0, v1.0, v1)
 - Build cache optimization using GitHub Actions cache
 - Build provenance attestation for security
 
@@ -97,7 +94,7 @@ Comprehensive production deployment guide covering:
 - GitHub Container Registry usage
 - Complete environment variable reference
 
-#### nginx.conf (New)
+#### docker/prod/nginx.conf (New)
 Production-ready reverse proxy configuration:
 - HTTP configuration ready to use
 - HTTPS configuration template (commented)
@@ -106,6 +103,11 @@ Production-ready reverse proxy configuration:
 - Proper proxy headers
 - Logging configuration
 - Timeout and buffer settings
+
+#### docker/dev/ (New)
+Development Docker configuration:
+- `docker-compose.yml` - LinuxServer.io nginx for local dev
+- `nginx.conf` - Proxy routing to frontend dev server (port 5173) and backend (port 8081)
 
 ### 6. Code Quality ✅
 
@@ -179,19 +181,25 @@ Recommended future improvements:
 - `Dockerfile` - Rewritten for production
 - `src/main.rs` - Fixed cookie_secure setting, formatted with rustfmt
 - `README.md` - Added Docker documentation and links to docs
-- `.dockerignore` - Build optimization
+- `.dockerignore` - Build optimization (updated to exclude docker/dev/)
 
 ## Files Created
 
 - `.dockerignore` - Build optimization
-- `docker-compose.yml` - Production deployment
+- `docker/prod/docker-compose.yml` - Production deployment
+- `docker/prod/nginx.conf` - Reverse proxy config
+- `docker/dev/docker-compose.yml` - Development nginx setup
+- `docker/dev/nginx.conf` - Development proxy routing
 - `.github/workflows/docker-publish.yml` - CI/CD pipeline
 - `.env.example` - Configuration template
 - `rustfmt.toml` - Rust code formatting configuration
-- `nginx.conf` - Reverse proxy config
-- `docs/DEPLOYMENT.md` - Production guide (moved to docs/)
-- `docs/QUICKSTART.md` - Quick start guide (moved to docs/)
-- `docs/PRODUCTION_CHANGES.md` - This file (moved to docs/)
+- `docs/DEPLOYMENT.md` - Production guide
+- `docs/QUICKSTART.md` - Quick start guide
+- `docs/PRODUCTION_CHANGES.md` - This file
+
+## Files Removed
+
+- `docker_dev/` - Consolidated into `docker/dev/`
 
 ## Testing Recommendations
 
