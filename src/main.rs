@@ -75,7 +75,13 @@ async fn main() -> std::io::Result<()> {
                     .finish(),
             )
     })
-    .bind(("127.0.0.1", 8081))?
+   .bind((
+        std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string()),
+        std::env::var("PORT")
+            .unwrap_or_else(|_| "8585".to_string())
+            .parse::<u16>()
+            .expect("PORT must be a valid number")
+    ))?
     .run()
     .await
 }
