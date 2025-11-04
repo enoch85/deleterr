@@ -238,8 +238,8 @@ Available tags:
 - `<branch>-<sha>` - Branch-specific builds
 
 ```bash
-docker pull ghcr.io/enoch95/deleterr:latest
-docker pull ghcr.io/enoch95/deleterr:v1.0.0
+docker pull ghcr.io/enoch85/deleterr:latest
+docker pull ghcr.io/enoch85/deleterr:v0.0.1
 ```
 
 ### Building and Pushing (for maintainers)
